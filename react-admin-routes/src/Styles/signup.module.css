@@ -32,3 +32,14 @@
     width: 150px;
     padding: 5.5px;
 }
+
+.username-error{
+    color: red;
+}
+.password-error{
+    color: red;
+}
+
+.error-response{
+    color: red;
+}
