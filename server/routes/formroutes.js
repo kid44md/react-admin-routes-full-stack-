@@ -26,8 +26,7 @@ if(isAdmin === true){
     /* not an admin allow them to have a token, they are allow transition to their 
     profile page since they are not an admin
     */ 
-     let token =  jwt.sign({ Username:req.body.username, AdminPrivileged:isAdmin, 
-        expiresIn:Math.floor(Date.now() / 1000) - 60 }, 'shhhhh');
+     let token =  jwt.sign({ Username:req.body.username, AdminPrivileged:isAdmin}, 'pop', {expiresIn:'1hr'});
  return res.status(200).json({data:"Success", token});
 }               
     }
