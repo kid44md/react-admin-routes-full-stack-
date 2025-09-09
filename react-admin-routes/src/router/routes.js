@@ -6,6 +6,10 @@ import Home from "../Pages/HomeComponent";
 import Login from "../Pages/LoginComponent";
 import Signup from "../Pages/SignupComponent";
 import AdminLogin from "../Pages/AdminLoginComponent";
+import ProtectedUser from "../Pages/User/ProtectedUser";
+import Dashboard from "../Pages/User/DashboardComponent";
+import Settings from "../Pages/User/SettingComponent";
+import UserHome from "../Pages/User/UserHomeComponent";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -17,6 +21,14 @@ const router = createBrowserRouter([
         {path:'admin-login', Component:AdminLogin}
 ]
   },
+  {
+    path:'User-Home/:user', 
+    Component:UserHome, 
+    children:[
+      {index:true, Component:Dashboard},
+      {path:'settings', Component:Settings}
+    ]
+  }
   
 ]);
 

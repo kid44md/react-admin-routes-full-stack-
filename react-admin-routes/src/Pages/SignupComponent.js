@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import styles from '../Styles/signup.module.css';
 import { axiosInstance } from '../Services/axiosService';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import ErrorSignup from '../Components/ErrorSignup';
 
 
@@ -31,6 +31,7 @@ function Signup(){
     const [isAdmin, setIsAdmin] = useState(false);
     const [showAdminLink, setShowAdminLink] = useState(false);
     
+    const navigate = useNavigate();
     
     
     function handleUsernameChange(e){
@@ -70,7 +71,9 @@ if(response.status === 200 ){
     setShowAdminLink(true);
     }else{
 /* redirect the user */
-
+    localStorage.setItem(username, response.data.token);
+    // navigate(`/User-Home/${username}`, {state:{user:username}});
+    navigate(`/User-Home/${username}`);
     }
 }
 
