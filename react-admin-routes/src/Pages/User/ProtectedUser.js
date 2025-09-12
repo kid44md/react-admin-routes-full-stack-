@@ -18,7 +18,7 @@ const response = await axiosInstanceUser.get('/api/protected',
         }
     }
 )
-console.log(response);
+;
     if(response.status === 200){
         setStatus('done');
         setIsValid(true);
@@ -27,7 +27,9 @@ console.log(response);
 }
 catch(error){
     console.log(error);
+    console.log(error.status);
     if(error.status === 403 || error.status === 401){
+        
         setStatus('done');
          setIsValid(false);
          return;
@@ -37,15 +39,6 @@ catch(error){
 fetchData();
 });
 
-console.log(isValid);
-// if(){
-//     return children;
-// }else if(!isValid){
-
-//     return (
-//         <Navigate to="/signup"/>
-//     );
-// }
 
 if(status == 'Loading...'){
     return <p>loading....page</p>;

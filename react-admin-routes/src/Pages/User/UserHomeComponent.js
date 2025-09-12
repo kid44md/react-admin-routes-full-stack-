@@ -1,22 +1,30 @@
-import { Link, Outlet, useParams } from "react-router";
-import ProtectedUser from "./ProtectedUser";
+import { Link, Outlet, redirect, useParams } from "react-router";
+import {useNavigate} from 'react-router-dom';
+import styles from '../../Styles/userhome.module.css';
 
 
 
 
 function UserNavBar({id}){
+    const navigate = useNavigate();
+    function handleLogout(){
+        //remove the token and redirect the user to the login
+        localStorage.removeItem(id);
+        navigate('/login');
+    }
     return (<>
-            <nav>
+    <nav>
     <Link to={{pathname:`/User-Home/${id}`}}>Home</Link>
-    <Link to="settings">Settings</Link>
-</nav>
+    <Link to="Edit-User">Edit</Link>
+    <Link onClick={handleLogout}>Log out</Link>
+    </nav>
     </>);
 }
 
 function UserHome(){
     let {user} = useParams();
     return (
-<ProtectedUser>
+<>
     <div>
         <div>
             <h3>User Home</h3>
@@ -26,10 +34,9 @@ function UserHome(){
         </header>
     </div>
     <main>
-        <Outlet></Outlet>
+          <Outlet></Outlet>
     </main>
-</ProtectedUser>
-
+</>
 
     );
 }

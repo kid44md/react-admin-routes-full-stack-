@@ -1,4 +1,4 @@
-function Settings (){
+function Edit(){
 
 return (
     <div>
@@ -8,4 +8,4 @@ return (
 
 }
 
-export default Settings;
+export default Edit;
