@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/UserModels');
+const dotenv = require('dotenv');
+dotenv.config({path:'secrets.env'});
 const multer  = require('multer');
 const upload = multer();
 const jwt = require('jsonwebtoken');
@@ -14,17 +16,14 @@ jsonwebtoken is not valid send error
 jsonwebtoken is valid send ok
 */
 const authentication = (req, res, next)=>{
-    console.log(req)
 const authHeader = req.headers['authorization'];
-console.log(authHeader);
 const token = authHeader && authHeader.split(' ');
 if (!token) return res.status(401).json({ message: 'Access Denied: No Token Provided' });
-  jwt.verify(token[1], 'pop', (err, user) => {
+  jwt.verify(token[1], process.env.Secret_Key , (err, user) => {
 if (err) return res.status(403).json({ message: 'Invalid Token' });
     req.user = user; // Attach user info to request
     next();
   });
-
 }
 
 /* Validate the User token. this is called when the user is trying 
@@ -32,28 +31,36 @@ to access the protected route on the front end*/
 /* if the token expires send that person to the login. 
 if the token is valid tell the front end that the token is valid */
 
-router.get('/protected', authentication ,async(req, res)=>{
-    console.log(req.user);
-return res.status(200).json({message:"Valid Token"});
-});
+// router.get('/protected', authentication ,async(req, res)=>{
+//     console.log(req.user);
+//     if(req.user.ad)
+// return res.status(200).json({message:"Valid Token"});
+// });
 
 
 
 
 
 /* GET THE USER  */
-router.get('/get-user/:username', upload.none(),  async function(req, res){
+router.get('/get-user/:username', authentication ,upload.none(),  async function(req, res){
+    let error; 
 try {
     let user = await User.findOne({Username:req.params.username});
     if(!user){
-        throw new Error("Username does not exist");
+       throw new Error("User Error");
+      
     }
     if(user.Admin){
-        throw new Error("This is Unauthorized Access, access denied!!!");
+        throw new Error("This is Admin account, access denied!!!");
     }
     return res.status(200).json(user);
 } catch (error) {
+    if (error.message === "User Error") {
+        return res.status(400).json("Username does not exist");
+    }
     return res.status(404).json(error.message);
+
+
 }
 });
 

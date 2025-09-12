@@ -1,8 +1,12 @@
 const express = require('express');
+const dotenv =  require('dotenv');
+dotenv.config({path:'../secrets.env'});
 const router = express.Router();
 const User = require('../models/UserModels');
 const multer  = require('multer');
 const upload = multer();
+
+
 
 //adding json webtoken
 const jwt = require('jsonwebtoken');
@@ -26,8 +30,8 @@ if(isAdmin === true){
     /* not an admin allow them to have a token, they are allow transition to their 
     profile page since they are not an admin
     */ 
-     let token =  jwt.sign({ Username:req.body.username, AdminPrivileged:isAdmin}, 'pop', {expiresIn:'1hr'});
- return res.status(200).json({data:"Success", token});
+     let token =  jwt.sign({ Username:req.body.username, AdminPrivileged:isAdmin}, process.env.Secret_Key, {expiresIn:'1hr'});
+ return res.status(200).json({data:"Success", token:`Bearer ${token}`});
 }               
     }
      catch (error) {
@@ -43,8 +47,12 @@ if(isAdmin === true){
 });
 
 /* grabbing the user from the database but making sure the password is correct 
----if the User is admin we want them to use the admin-login api instead but telling the 
+---if the User is admin we want them to use the admin-login api instead but telling them 
+on the front end
 */
+/* this route is modify to take into account jsonwebtoken */
+
+
 router.post('/user-login', upload.none(), async function (req, res) {
     try {
         let user = await User.findOne({
@@ -56,15 +64,20 @@ router.post('/user-login', upload.none(), async function (req, res) {
             if (!(user.Password === req.body.Password)) {
                 throw new Error("Incorrect password");
             }
+            /* don't want the admin to use the user-login api
+             Admins should use the admin-login api*/
             if (user.Admin) {
                 return res.status(403).json({
                     data: "failed",
                     admin: user.Admin
                 });
             }
+            /* giving the non admin a jsonwebtoken   
+            place the user inside the token*/
+            let token = jwt.sign({user}, process.env.Secret_Key, {expiresIn:'1hr'});       
             return res.status(200).json({
                 data: "success",
-                admin: user.Admin
+                token: `Bearer ${token}`
             });
         }
     } catch (error) {
