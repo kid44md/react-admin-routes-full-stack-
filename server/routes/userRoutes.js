@@ -56,7 +56,7 @@ try {
     return res.status(200).json(user);
 } catch (error) {
     if (error.message === "User Error") {
-        return res.status(400).json("Username does not exist");
+    return res.status(400).json("Username does not exist");
     }
     return res.status(404).json(error.message);
 
@@ -70,17 +70,19 @@ try {
 --CHANGE USER NAME & CHANGE PASSWORD
 */
 
-
-router.post('/change-username/', upload.none(), async function (req, res) {
+/* if the username is changed  destory the previous token in localstorage */
+router.post('/change-username', authentication , upload.none(), async function (req, res) {
+    console.log(req.body);
+    console.log(req.user);
+    console.log(req.user['user']._id);
     try {
-
         const usernameTaken = await User.find({ Username: req.body.username });
         if (usernameTaken.length != 0) {
             throw new Error("Username is already taken");
         }
-        const user = await User.findOneAndUpdate({ _id: req.body.id }, { Username: req.body.username });
-        console.log(user);
-        return res.status(200).json({ data: "Success" });
+        const user = await User.findOneAndUpdate({ _id: req.user['user']._id }, { Username: req.body.username });
+        let token = jwt.sign({user}, process.env.Secret_Key, {expiresIn:'1hr'});
+        return res.status(200).json({ data: "Success", token:`Bearer ${token}`});
     } catch (error) {
         res.status(404).json(error.message);
     }
@@ -88,11 +90,9 @@ router.post('/change-username/', upload.none(), async function (req, res) {
 });
 
 
-router.post('/change-password/', upload.none(), async function (req, res) {
-    console.log(req.body);
+router.post('/change-password',authentication ,upload.none(), async function (req, res) {
     try {
-        const user = await User.findOneAndUpdate({ _id: req.body.id }, { Password: req.body.password });
-        console.log(user);
+        const user = await User.findOneAndUpdate({ _id: req.user['user']._id }, { Password: req.body.password });
         return res.status(200).json({ data: "Success" });
     } catch (error) {
     }

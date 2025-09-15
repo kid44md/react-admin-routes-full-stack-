@@ -17,7 +17,7 @@ router.post('/user-signup', upload.none(),  async function(req, res){
    
 let isAdmin = JSON.parse(req.body.isAdmin);
     try {
-                await User.create({
+       let user  =   await User.create({
                     Username: req.body.username,
                     Password: req.body.password,
                     Admin: isAdmin
@@ -30,7 +30,7 @@ if(isAdmin === true){
     /* not an admin allow them to have a token, they are allow transition to their 
     profile page since they are not an admin
     */ 
-     let token =  jwt.sign({ Username:req.body.username, AdminPrivileged:isAdmin}, process.env.Secret_Key, {expiresIn:'1hr'});
+let token =  jwt.sign({user}, process.env.Secret_Key, {expiresIn:'1hr'});
  return res.status(200).json({data:"Success", token:`Bearer ${token}`});
 }               
     }
@@ -60,28 +60,30 @@ router.post('/user-login', upload.none(), async function (req, res) {
         });
         if (!user) {
             throw new Error("Username do not exist!");
-        } else {
-            if (!(user.Password === req.body.Password)) {
-                throw new Error("Incorrect password");
-            }
-            /* don't want the admin to use the user-login api
-             Admins should use the admin-login api*/
-            if (user.Admin) {
+        } 
+        if(user.Password !== req.body.Password){
+            throw new Error("Incorrect password");
+        }
+        if (user.Admin) {
                 return res.status(403).json({
                     data: "failed",
                     admin: user.Admin
                 });
-            }
-            /* giving the non admin a jsonwebtoken   
+        }
+        /* giving the non admin a jsonwebtoken   
             place the user inside the token*/
             let token = jwt.sign({user}, process.env.Secret_Key, {expiresIn:'1hr'});       
             return res.status(200).json({
                 data: "success",
                 token: `Bearer ${token}`
             });
-        }
     } catch (error) {
-        return res.status(404).json(error.message);
+        if(error.message === "Incorrect password"){
+            return res.status(404).json({password:error.message});
+        }else if(error.message === "Username do not exist!"){
+            return res.status(404).json({username:error.message});
+        }
+       
     }
 });
 
@@ -105,13 +107,19 @@ try {
                     admin: user.Admin
                 });
             }
+    let token = jwt.sign({user}, process.env.Secret_Key, {expiresIn:'1hr'});
             return res.status(200).json({
                 data: "success",
-                admin: user.Admin
+                token:`Bearer ${token}`
             });
         }
     } catch (error) {
-        return res.status(404).json(error.message);
+        if(error.message === "Username do not exist!"){
+        return res.status(404).json({username:"Username do not exist!"});
+        }else if(error.message === "Incorrect password"){
+        return res.status(404).json({password:"Incorrect password"});
+        }
+        
     }
 });
 

@@ -3,17 +3,31 @@ const router = express.Router();
 const User = require('../models/UserModels');
 const multer = require('multer');
 const upload = multer();
+const jwt = require('jsonwebtoken');
+
+/* CUSTOM MIDDLEWARE */
+const authentication = (req, res, next)=>{
+const authHeader = req.headers['authorization'];
+const token = authHeader && authHeader.split(' ');
+if (!token) return res.status(401).json({ message: 'Access Denied: No Token Provided' });
+  jwt.verify(token[1], process.env.Secret_Key , (err, user) => {
+if (err) return res.status(403).json({ message: 'Invalid Token' });
+    req.user = user; // Attach user info to request
+    next();
+  });
+}
 
 
 
-router.get('/get-admin/:admin',upload.none(),  async function(req, res){
+router.get('/get-admin/:admin', authentication ,upload.none(),  async function(req, res){
 
-
+console.log(req.params);
 
 try {
 let user = await User.findOne({Username:req.params.admin});
+console.log(user);
 if(!user){
-    throw new Error("Admin account doesn't exists")
+    throw new Error("Admin account doesn't exist")
 }
 if(!user.Admin){
         throw new Error("This is Unauthorized Access, access denied!!!");
@@ -43,6 +57,19 @@ try {
     res.status(404).json(error.message);
 }
 });
+
+
+/* This route will be broken down into three or four separate routes for debugging and simplicity */
+/* 
+---EDIT ADMIN NAME, PASSWORD, ADMIN STATUS
+---EDIT USER NAME, PASSWORD, ADMIN STATUS
+
+*/
+
+router.post('/edit-admin-user/:admin', authentication, upload.none(), async function(req, res){
+
+});
+
 
 router.post('/edit-certain-user/:admin', upload.none(),  async function(req, res){
 try {
