@@ -1,0 +1,15 @@
+.edit-header, .info-header{
+    text-align: center;
+}
+
+.user-updated, .pass-updated{
+    color: green;
+}
+
+.user-input-error, .user-error-response{
+    color: red;
+}
+
+.password-input-error{
+    color:red;
+}

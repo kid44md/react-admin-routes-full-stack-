@@ -71,8 +71,7 @@ if(response.status === 200 ){
     setShowAdminLink(true);
     }else{
 /* redirect the user */
-    localStorage.setItem(username, response.data.token);
-    // navigate(`/User-Home/${username}`, {state:{user:username}});
+    localStorage.setItem(username,JSON.stringify({token:response.data.token}));
     navigate(`/User-Home/${username}`);
     }
 }
@@ -114,7 +113,7 @@ if(error.status === 400){
 </div>
 <div className={styles['button-container']}>
     
-    <button type="submit" onClick={handleSignUpform}>Submit</button>
+    <button type="submit" onClick={handleSignUpform}>Sign Up</button>
 </div>
     </form>
 </div>

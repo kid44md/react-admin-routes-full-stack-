@@ -17,9 +17,16 @@ import Edit from "../Pages/User/EditComponent";
 import UserHome from "../Pages/User/UserHomeComponent";
 import ErrorBoundaryUser from "../Pages/User/ErrorBoundaryUser";
 
+/* admin pages */
+import AdminHome from "../Pages/admin/AdminHomeComponent";
+import AdminDashboard from "../Pages/admin/AdminDashboardComponent";
+import AdminEdit from "../Pages/admin/AdminEditComponent";
+import ErrorBoundaryAdmin from "../Pages/admin/ErrorBoundaryAdmin";
+
+
 /* loaders */
 import getUserLoader from "../loaders/users-loaders/GetUserLoader";
-
+import getAdminUserLoader from "../loaders/Admin-loaders/GetAdminUserLoader";
 
 
 
@@ -46,12 +53,9 @@ const router = createBrowserRouter([{
   },
   {
     path: 'User-Home/:user',
-    element: (
-    <ErrorBoundaryUser>
-    <UserHome/>
-    </ErrorBoundaryUser>
-    ),
-    errorElement:<ErrorBoundaryUser/>,
+    element: 
+    <UserHome/>,//renders if no error 
+    errorElement:<ErrorBoundaryUser/>,//renders if there is an error from any of the loader belowe
     children: [{
         index: true,
         loader:getUserLoader,
@@ -64,7 +68,27 @@ const router = createBrowserRouter([{
       }, 
       
     ], 
+  }, 
+  {
+    path:'Admin-Home/:admin', 
+    element:<AdminHome/>,
+    errorElement:<ErrorBoundaryAdmin/>,
+    children:[
+    {
+      index:true, loader:getAdminUserLoader,  element:<AdminDashboard/>//home page
+    },
+    {
+      path:'admin-edit', loader:getAdminUserLoader ,element:<AdminEdit/>//edit the admin information
+    },
+    // {
+    //   path:'admin-config-users', element:<AdminConfig/>//get all of the user info
+    // }, 
+    // {
+    //   path:'admin-edit-user', element:<AdminEditUser/>//edit the specific user selected
+    // }
+  ]
   }
+
 
 ]
 );

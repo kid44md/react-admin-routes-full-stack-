@@ -1,13 +1,7 @@
 import { Link, useRouteError } from "react-router";
 
-function ErrorBoundaryUser({children}){
+function ErrorBoundaryUser(){
 const error = useRouteError();
-console.log(error);
-
-if(error == null){
- return children;
-}
-////
 if(error !== null && error.message === "Session Expired"){
 return (
     <div>

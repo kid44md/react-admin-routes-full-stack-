@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { useLoaderData, useParams } from "react-router";
+import { useLoaderData, useNavigate, useParams } from "react-router";
 import styles from '../../Styles/Userdashboard.module.css'
 function Dashboard (){
 const {user} = useParams();
 const data = useLoaderData();
 const [displayRecords, setDisplayRecords] = useState(data);
-console.log(displayRecords);
-
+const navigate = useNavigate();
+function handleClickEdit(){
+    navigate('Edit-User');
+}
 
 return (
     <>
@@ -27,6 +29,9 @@ return (
                 <li><b>Admin Priviledge:</b> {displayRecords.Admin == false ? "false" :"true"}</li>
                </ul>
                 
+        </div>
+        <div className={styles['edit-button-container']}>
+            <button type="click" onClick={handleClickEdit}><b>Edit Information</b></button>
         </div>
     </div>
     </>

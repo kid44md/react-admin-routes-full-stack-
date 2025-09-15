@@ -15,7 +15,6 @@ function UserNavBar({id}){
     return (<>
     <nav>
     <Link to={{pathname:`/User-Home/${id}`}}>Home</Link>
-    <Link to="Edit-User">Edit</Link>
     <Link onClick={handleLogout}>Log out</Link>
     </nav>
     </>);

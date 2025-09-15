@@ -1,0 +1,19 @@
+.dashboard-header-container{
+    text-align: center;
+}
+
+
+.information-header-container{
+    text-align: center;
+}
+
+
+.edit-button-container{
+    width: 300px;
+    text-align: center;
+}
+.edit-button-container button{
+padding: 6px;
+background-color:red;
+color: black;
+}

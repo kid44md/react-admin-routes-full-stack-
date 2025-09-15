@@ -9,9 +9,10 @@ export default async function getUserLoader ({params}){
        if(token === null){
         throw new Error("Username"); 
        }
+       let parseToken = JSON.parse(token);
           const response = await axiosInstanceUser.get(`/api/get-user/${params.user}`, {
               headers: {
-                  Authorization: `${token}`
+                  authorization: `${parseToken.token}`
               }
           })
           // do not proceed if the user is an admin check the data 
