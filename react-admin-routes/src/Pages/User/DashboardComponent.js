@@ -1,10 +1,9 @@
-import { useState } from "react";
+
 import { useLoaderData, useNavigate, useParams } from "react-router";
 import styles from '../../Styles/Userdashboard.module.css'
 function Dashboard (){
 const {user} = useParams();
 const data = useLoaderData();
-const [displayRecords, setDisplayRecords] = useState(data);
 const navigate = useNavigate();
 function handleClickEdit(){
     navigate('Edit-User');
@@ -24,9 +23,9 @@ return (
                 
                 
                <ul>
-                <li><b>Current Username:</b> {displayRecords.Username}</li>
-                <li><b>Password:</b> {displayRecords.Password}</li>
-                <li><b>Admin Priviledge:</b> {displayRecords.Admin == false ? "false" :"true"}</li>
+                <li><b>Current Username:</b> {data.Username}</li>
+                <li><b>Password:</b> {data.Password}</li>
+                <li><b>Admin Priviledge:</b> {data.Admin === false ? "false" :"true"}</li>
                </ul>
                 
         </div>

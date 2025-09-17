@@ -5,6 +5,8 @@ import { Link, Outlet } from "react-router";
 
 function App() {
   return (
+    <>
+    <title>Home</title>
     <div className="App">
       <header >
         <nav className={style.header}>
@@ -17,6 +19,7 @@ function App() {
       <br></br>
       <Outlet></Outlet>
     </div>
+    </>
   );
 }
 

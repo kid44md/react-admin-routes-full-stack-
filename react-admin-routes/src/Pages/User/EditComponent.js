@@ -17,7 +17,7 @@ const [showPassInput, setShowPassInput] = useState(false);
 
 async function handleChangeUsername(){
 setErrorUserInput("");
-if(username == "" || username == ''){
+if(username === "" || username === ''){
     setErrorUserInput("Username");
     return;
     }
@@ -44,7 +44,7 @@ if(username == "" || username == ''){
 }
 
 async function handleChangePassword(){
-if(password == "" || password == ''){
+if(password === "" || password === ''){
     setErrorPassInput("Password");
     return; 
     }

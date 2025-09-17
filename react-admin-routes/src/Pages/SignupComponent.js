@@ -51,10 +51,10 @@ function Signup(){
 
 async function handleSignUpform(e){
     e.preventDefault();
-    if(username == ""){
+    if(username === ""){
         setFormErrorStatus("username-error");
         return;
-    }else if(password == ""){
+    }else if(password === ""){
         setFormErrorStatus("password-error")
         return;
     }

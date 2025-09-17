@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useLoaderData, useNavigate, useParams } from "react-router";
 import styles from '../../Styles/AdminDashboard.module.css';
 function AdminDashboard (){
@@ -23,7 +22,7 @@ return (
                <ul>
                 <li><b>Current Username:</b> {data.Username}</li>
                 <li><b>Password:</b> {data.Password}</li>
-                <li><b>Admin Priviledge:</b> {data.Admin == false ? "false" :"true"}</li>
+                <li><b>Admin Priviledge:</b> {data.Admin === false ? "false" :"true"}</li>
                </ul>
                 
         </div>
@@ -34,8 +33,6 @@ return (
     </>
         
 )
-
-
 
 }
 

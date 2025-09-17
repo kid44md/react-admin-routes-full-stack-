@@ -1,0 +1,9 @@
+.header-container nav{
+    width: 400px;
+    display: flex;
+    justify-content: space-around;
+}
+
+.page-header{
+    text-align: center;
+}

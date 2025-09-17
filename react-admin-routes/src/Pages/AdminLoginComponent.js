@@ -1,7 +1,7 @@
 import styles from '../Styles/adminlogin.module.css';
 import { useState } from 'react';
 import { axiosInstance } from '../Services/axiosService';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link,  useNavigate } from 'react-router';
 
 function AdminLogin(){
  const [username, setUsername] = useState("");
@@ -25,10 +25,10 @@ function AdminLogin(){
 async function handleLoginform(e){
     e.preventDefault();
     setErrorResponse("");
-    if (username == "") {
+    if (username === "") {
         setFormErrorStatus("username-error");
         return;
-    } else if (password == "") {
+    } else if (password === "") {
         setFormErrorStatus("password-error")
         return;
     }

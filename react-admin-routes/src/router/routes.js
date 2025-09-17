@@ -1,5 +1,5 @@
 import * as React from "react";
-import * as ReactDOM from "react-dom";
+
 import {
   createBrowserRouter
 } from "react-router-dom";
@@ -21,12 +21,15 @@ import ErrorBoundaryUser from "../Pages/User/ErrorBoundaryUser";
 import AdminHome from "../Pages/admin/AdminHomeComponent";
 import AdminDashboard from "../Pages/admin/AdminDashboardComponent";
 import AdminEdit from "../Pages/admin/AdminEditComponent";
+import AdminAllUsers from "../Pages/admin/AdminGetAllUsersComponent";
 import ErrorBoundaryAdmin from "../Pages/admin/ErrorBoundaryAdmin";
 
 
 /* loaders */
 import getUserLoader from "../loaders/users-loaders/GetUserLoader";
 import getAdminUserLoader from "../loaders/Admin-loaders/GetAdminUserLoader";
+import getAllUsersLoader from "../loaders/Admin-loaders/getAllUsersLoader";
+
 
 
 
@@ -70,19 +73,24 @@ const router = createBrowserRouter([{
     ], 
   }, 
   {
-    path:'Admin-Home/:admin', 
-    element:<AdminHome/>,
-    errorElement:<ErrorBoundaryAdmin/>,
-    children:[
-    {
-      index:true, loader:getAdminUserLoader,  element:<AdminDashboard/>//home page
-    },
-    {
-      path:'admin-edit', loader:getAdminUserLoader ,element:<AdminEdit/>//edit the admin information
-    },
-    // {
-    //   path:'admin-config-users', element:<AdminConfig/>//get all of the user info
-    // }, 
+    path: 'Admin-Home/:admin',
+    element: <AdminHome />,
+    errorElement: <ErrorBoundaryAdmin />,
+    children: [
+      {
+        index: true, 
+        loader: getAdminUserLoader, 
+        element: <AdminDashboard />//home page
+      },
+      {
+        path: 'Edit-Admin', 
+        loader: getAdminUserLoader, element: <AdminEdit />//edit the admin information
+      },
+      {
+        path: 'all-users', 
+        loader:getAllUsersLoader, 
+        element: <AdminAllUsers />//get all of the user info
+      }, 
     // {
     //   path:'admin-edit-user', element:<AdminEditUser/>//edit the specific user selected
     // }
