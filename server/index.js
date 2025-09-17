@@ -21,7 +21,7 @@ app.use(express.urlencoded({extended:true}))
 /* User routes that handle the login and signups  */
 app.use('/api', formRoutes);
 app.use('/api', userRoutes);
-app.use('/api', adminRoutes);
+app.use('/api-admin', adminRoutes);
 
 
 app.get('/practice-route', (req, res)=>{

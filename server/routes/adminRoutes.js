@@ -1,43 +1,134 @@
 const express = require('express');
 const router = express.Router();
+const app = express();
 const User = require('../models/UserModels');
 const multer = require('multer');
 const upload = multer();
 const jwt = require('jsonwebtoken');
 
-/* CUSTOM MIDDLEWARE */
-const authentication = (req, res, next)=>{
-const authHeader = req.headers['authorization'];
-const token = authHeader && authHeader.split(' ');
-if (!token) return res.status(401).json({ message: 'Access Denied: No Token Provided' });
-  jwt.verify(token[1], process.env.Secret_Key , (err, user) => {
-if (err) return res.status(403).json({ message: 'Invalid Token' });
-    req.user = user; // Attach user info to request
-    next();
-  });
+
+/* Custom Middleware class and will be placed in a separate file */
+class CustomError extends Error {
+    constructor(statusCode, message){
+    super(message);
+    this.statusCode = statusCode;
+    }
 }
 
+/* NOTE:
+Error-Handling Middleware is at the very bottom below all of the routes
+*/
 
 
-router.get('/get-admin/:admin', authentication ,upload.none(),  async function(req, res){
+/* CUSTOM Authentication MIDDLEWARE */
+const authentication = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ');
+    if (!token) {
+        throw new CustomError(403, 'Access Denied: No Token Provided');
+    }
+    jwt.verify(token[1], process.env.Secret_Key, (err, user) => {
+        if (err) {
+            throw new CustomError(401, 'Invalid Token');
+        }
+        req.user = user; // Attach user info to request
+        next();
+    });
+}
 
-console.log(req.params);
-
+router.get('/get-admin/:admin', authentication , upload.none(),  async function(req, res, next){
 try {
+/* protect against people from changing the key of the 
+related token to skip pass the authentication middleware */
+    if(req.user['user'].Username !== req.params.admin){
+        next(new CustomError(400, "Incorrect User"));
+    }
 let user = await User.findOne({Username:req.params.admin});
-console.log(user);
-if(!user){
-    throw new Error("Admin account doesn't exist")
-}
-if(!user.Admin){
-        throw new Error("This is Unauthorized Access, access denied!!!");
+    if (!user) {
+        throw new Error("This account doesn't exist")
+    }
+    if (!user.Admin) {
+        throw new Error("Forbidden Access");
     }
     return res.status(200).json(user);
 } catch (error) {
-    return res.status(404).json(error.message);
+    next(new CustomError(403, error.message));
 }
-
 });
+
+/* 
+---EDIT ADMIN NAME, PASSWORD, ADMIN STATUS
+---EDIT USER NAME, PASSWORD, ADMIN STATUS
+
+*/
+
+/* 
+EDIT ADMIN NAME
+*/
+
+router.put('/edit-admin-name/:admin', authentication ,upload.none(), async function(req, res, next){
+    let user;
+    let if_user_exist; 
+    try {
+        if_user_exist_by_name = await User.findOne({Username:req.body.username});
+        if(if_user_exist_by_name){
+            throw new Error("Username already Exist!");
+        }
+         user = await User.findOne({ Username: req.params.admin });
+        if (!user || !user.Admin) {
+            throw new Error("Forbidden Access");
+        }
+        /* return the update document */
+         user = await User.findOneAndUpdate({ Username: req.params.admin }, { Username: req.body.username }, {new:true}).select('_id Username Admin');
+        /* since the user change their name, i must issue a new token */
+        let token = jwt.sign({user}, process.env.Secret_Key, {expiresIn:'1hr'});
+        return res.status(200).json({ data: "Success",token:`Bearer ${token}`});
+    } catch (error) {
+        next(new CustomError(403, error.message));
+    }
+});
+
+/* 
+EDIT ADMIN PASSWORD
+*/
+router.put('/edit-admin-password/:admin' , authentication ,upload.none(), async function(req, res, next){
+    try {
+        let user = await User.findOne({ Username: req.params.admin });
+        if (!user || !user.Admin) {
+            throw new Error("Forbidden Access");
+        }
+        if(user.Password === req.body.password){
+            throw new Error("Duplicate password");
+        }
+        await User.findOneAndUpdate({ Username: req.params.admin }, { Password: req.body.password });
+        return res.status(200).json({ data: "Success" });
+    } catch (error) {
+        next(new CustomError(403, error.message));
+    }
+});
+/* 
+EDIT ADMIN PRIVILEDGE
+ */
+router.put('/edit-admin-priviledge/:admin' , authentication ,upload.none(), async function(req, res, next) {
+ let user;
+    try {
+         user = await User.findOne({ Username: req.params.admin });
+        if (!user || !user.Admin) {
+            throw new Error("Forbidden Access");
+        }
+        await User.findOneAndUpdate({ Username: req.params.admin }, { Admin: req.body.priviledge });
+       
+        return res.status(200).json({ data: "Success"});
+    } catch (error) {
+        next(new CustomError(403, error.message));
+    }
+})
+
+
+
+
+
+
 
 router.get('/get-all-users/:admin', upload.none(), async function(req, res){
 try {
@@ -60,11 +151,12 @@ try {
 
 
 /* This route will be broken down into three or four separate routes for debugging and simplicity */
-/* 
----EDIT ADMIN NAME, PASSWORD, ADMIN STATUS
----EDIT USER NAME, PASSWORD, ADMIN STATUS
 
-*/
+
+
+
+
+
 
 router.post('/edit-admin-user/:admin', authentication, upload.none(), async function(req, res){
 
@@ -202,6 +294,25 @@ try {
     return res.status(404).json(error.message);
 }
 });
+
+
+
+
+// Error-handling middleware
+/* 
+Catch all errors.
+This must be last in the stack.
+*/
+router.use((err, req, res, next) => {
+if(err instanceof CustomError){
+    console.log(err.message);
+;return res.status(err.statusCode).json({error: err.message});
+}
+});
+
+
+
+
 module.exports = router;
 
        
