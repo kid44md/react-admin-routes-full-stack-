@@ -26,8 +26,7 @@ const response = await axiosInstanceUser.get('/api/protected',
     }
 }
 catch(error){
-    console.log(error);
-    console.log(error.status);
+    
     if(error.status === 403 || error.status === 401){
         
         setStatus('done');
@@ -58,31 +57,3 @@ export default ProtectedUser;
 
 
 
-// function ProtectedUser({children}){
-// let {user}= useParams();
-// console.log(children);
-// const [isValid, setIsValid] = useState(true);
-
-// function isAuthenticated(){
-//     return localStorage.getItem(user) !== null;
-// }
-
-// return isAuthenticated() ? children : <Navigate to="/Home/signup"/>;
-
-// }
-
-// export default ProtectedUser;
-
-
-//     const [isValid, setIsValid] = useState();
-// let {user}= useParams();
-// console.log(user);
-//    authentication(user).then((response)=>{
-//     return setIsValid(response);
-// }).catch((error)=>{return setIsValid(error)}); 
-//   console.log(authentication(user));
-//    console.log(isValid);
-
-//    console.log(isValid);
-
-// return authentication(user) == true ? children : <div>Didn't work</div>;

@@ -11,7 +11,7 @@ async function GetSingleUser({params}){
         const response = await adminAPI.getSingleUser(params.admin, params.id);
         return response.data;
     } catch (error) {
-        console.log(error);
+    
         throw (new CustomError(error.status, error.response.data.error));
     }
 }

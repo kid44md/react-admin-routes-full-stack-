@@ -87,7 +87,7 @@ async function handleChangePriviledge(){
             }, 3000)
         }
     } catch (error) {
-        console.log(error);
+      
     }
 }
 

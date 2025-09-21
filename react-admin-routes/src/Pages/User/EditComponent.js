@@ -49,7 +49,7 @@ if(password === "" || password === ''){
     return; 
     }
  try {
-    console.log(password);
+   
     let parseToken = JSON.parse(localStorage.getItem(data.Username));
         const response = await axiosInstanceUser.post('/api/change-password', {password:password}, {
               headers: {
@@ -65,7 +65,7 @@ if(password === "" || password === ''){
               }
 
  } catch (error) {
-    console.log(error);
+    
  }
 
 

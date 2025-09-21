@@ -54,7 +54,7 @@ function AdminAddUser(){
                 }, 2000);
             }
         } catch (error) {
-            console.log(error);
+           
             if (error.status === 400) {
                 setErrorResponse("User_Exist");
             } else if (error.status === 403) {

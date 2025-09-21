@@ -35,7 +35,7 @@ async function handleLoginform(e){
 
 try {
     const response = await axiosInstance.post('/api/admin-login', { Username: username, Password: password });
-    console.log(response);
+  
     
 if(response.status === 200){
     localStorage.setItem(username, JSON.stringify({token:response.data.token}));

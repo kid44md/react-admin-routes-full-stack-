@@ -16,12 +16,12 @@ export default async function getUserLoader ({params}){
           // do not proceed if the user is an admin check the data 
           return response.data;
       } catch (error) {
-        console.log(error);
+       
         if (error.status === 401) {
               let error = new Error("Username");
               throw error
           }else if (error.status === 403) {
-            console.log("SESSION EXPIRED");
+           
               let error = new Error("Session Expired");
               throw error
           }else if (error.status === 400) {

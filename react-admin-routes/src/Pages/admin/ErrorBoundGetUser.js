@@ -2,8 +2,7 @@ import { useRouteError } from "react-router";
 
 function ErrorBoundaryGetUser(){
 const error = useRouteError();
-console.log(error.message);
-console.log(error.statusCode);
+
 
 if(error.statusCode === 400){
     return(
