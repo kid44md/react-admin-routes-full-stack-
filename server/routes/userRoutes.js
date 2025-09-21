@@ -26,16 +26,7 @@ if (err) return res.status(403).json({ message: 'Invalid Token' });
   });
 }
 
-/* Validate the User token. this is called when the user is trying 
-to access the protected route on the front end*/
-/* if the token expires send that person to the login. 
-if the token is valid tell the front end that the token is valid */
 
-// router.get('/protected', authentication ,async(req, res)=>{
-//     console.log(req.user);
-//     if(req.user.ad)
-// return res.status(200).json({message:"Valid Token"});
-// });
 
 
 
@@ -72,9 +63,7 @@ try {
 
 /* if the username is changed  destory the previous token in localstorage */
 router.post('/change-username', authentication , upload.none(), async function (req, res) {
-    console.log(req.body);
-    console.log(req.user);
-    console.log(req.user['user']._id);
+
     try {
         const usernameTaken = await User.find({ Username: req.body.username });
         if (usernameTaken.length != 0) {
