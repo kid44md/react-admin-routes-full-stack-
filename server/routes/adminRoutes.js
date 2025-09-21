@@ -36,8 +36,6 @@ const authentication = (req, res, next) => {
 }
 
 router.get('/get-admin/:admin',authentication ,upload.none(),  async function(req, res, next){
-    console.log(req.user);
-    console.log("Hello");
 try {
 /* protect against people from changing the key of the 
 related token to skip pass the authentication middleware */
@@ -120,6 +118,7 @@ router.put('/edit-admin-priviledge/:admin' , authentication ,upload.none(), asyn
     }
 })
 
+/* get all users  */
 router.get('/get-all-users/:admin', authentication ,upload.none(), async function(req, res){
 try {
     /* seeing if the admin has the permission to get all of the users from the data base */
@@ -188,6 +187,7 @@ router.put('/admin/:admin/edit-user-password/:id', authentication , upload.none(
         next(error);
     }
 });
+/* edit other user priviledge  */
 router.put('/admin/:admin/edit-user-adminPriviledge/:id', authentication ,upload.none(), async function(req, res, next){
  try {
     console.log(req.body.isAdmin);
@@ -205,92 +205,8 @@ router.put('/admin/:admin/edit-user-adminPriviledge/:id', authentication ,upload
     }
 });
 
-
-
- /* BREAK THIS ROUTE DOWN FOR DEBUGGING PURPOSES*/
-router.post('/edit-certain-user/:admin', upload.none(),  async function(req, res){
-try {
-    
-    let getAdmin = await User.findOne({
-        Username: req.params.admin
-    });
-    let usernameExist = await User.findOne({
-       _id:req.body._id
-    });
-    if (getAdmin == null) {
-        throw new Error("User is not found");
-    } else {
-        if (!getAdmin.Admin) {
-            throw new Error("Access denied, You don't have the proper permission!");
-        } else {
-             if (usernameExist == null) {
-                //USERNAME (NAME) IS AVAILABLE, WHICH ALLOWS THE USER TO CLAIM THE NEW USERNAME 
-                await User.findOneAndUpdate({
-                    _id: req.body._id
-                }, {
-                    Username: req.body.username,
-                    Password: req.body.password,
-                    Admin: req.body.isAdmin
-                });
-                return res.status(200).json({
-                    data: "success"
-                });
-            }else if ((usernameExist.Username !== getAdmin.Username && usernameExist.Password !== req.body.password) || 
-                (usernameExist.Username !== getAdmin.Username && usernameExist.Admin !== req.body.isAdmin)) {
-                //USERNAME IS NOT AVAILABLE BUT YOU ARE ONLY CHANGING THE CURRENT PASSWORD 
-                //YOU ARE CHANGING THE PASSWORD FOR AN EXISTING USER
-                
-                await User.findOneAndUpdate({
-                    _id: req.body._id
-                }, {
-                    Password: req.body.password,
-                    Admin: req.body.isAdmin
-                });
-                return res.status(200).json({
-                    data: "success"
-                });
-            }else if (usernameExist.Username == getAdmin.Username && getAdmin.Username != req.body.username) {
-                //MODIFY THE NAME, INCLUDING PASSWORD, ADMIN PERMS
-                await User.findOneAndUpdate({
-                    _id: req.body._id
-                }, {
-                    Username: req.body.username,
-                    Password: req.body.password,
-                    Admin: req.body.isAdmin
-                });
-                return res.status(200).json({
-                    Username: req.body.username,
-                    Admin: req.body.isAdmin
-                })
-            } else if ((usernameExist.Username == getAdmin.Username && usernameExist.Password !== req.body.password)||
-                    (usernameExist.Username == getAdmin.Username && usernameExist.Admin !== req.body.isAdmin)) {
-                //ONLY MODIFY THE PASSWORD NOT THE USERNAME (ADMIN)
-               
-                await User.findOneAndUpdate({
-                    _id: req.body._id
-                }, {
-                    Password: req.body.password,
-                    Admin: req.body.isAdmin
-                });
-                return res.status(200).json({
-                    Username: req.body.username,
-                    Admin: req.body.isAdmin
-                })
-            }   else {
-                //IF THE USER SUBMIT THE FORM WITH NO MODIFICATIONS/CHANGES
-                return res.status(404).json({
-                    errMessage: "No changes are detected, please make changes to the form, then resubmit"
-                });
-            }
-        }
-    }
-    
-} catch (error) {
-    res.status(404).json(error.message);
-}
-});
-
-router.post('/add-new-user/:admin', upload.none(), async function(req, res){
+/* add a new to the db */
+router.post('/add-new-user/:admin', upload.none(), async function(req, res, next){
  try {
     
     let getAdmin = await User.findOne({
@@ -300,13 +216,13 @@ router.post('/add-new-user/:admin', upload.none(), async function(req, res){
         Username: req.body.username
     });
             if(getAdmin == null){
-                 throw new Error("User is not found");
+                 throw new CustomError(403, "Admin User is not found");
             }else{
                 if(!getAdmin.Admin){
-                    throw new Error("Access denied, You don't have the proper permission!");
+                    throw new CustomError(403, "Access denied, You don't have the proper permission!");
                 }else{
                     if(usernameExist != null){
-                           throw new Error("Username already is taken");
+                           throw new CustomError(400, "Username already is taken");
                     }else{
                         await User.create({Username:req.body.username, Password:req.body.password, Admin:req.body.admin});
                         return res.status(200).json({message:"Success"});
@@ -314,20 +230,21 @@ router.post('/add-new-user/:admin', upload.none(), async function(req, res){
                 }
             }
  } catch (error) {
-    res.status(404).json({errorMessages:error.message});
+  next(error);
  }
 });
 
-router.delete('/delete-user/:admin/:id', upload.none(), async function(req, res){
+/* delete a user */
+router.delete('/admin/:admin/delete-user/:id', upload.none(), async function(req, res){
 try {
     let getAdmin = await User.findOne({
         Username: req.params.admin
     });
     if (getAdmin == null) {
-        throw new Error("User is not found");
+        throw new CustomError(403, "User is not found");
     } else {
         if (!getAdmin.Admin) {
-            throw new Error("Access denied, You don't have the proper permission!");
+            throw new CustomError(404,"Access denied, You don't have the proper permission!");
         } else {
              await User.findOneAndDelete({
                 _id: req.params.id
@@ -336,7 +253,7 @@ try {
         }
     }
 } catch (error) {
-    return res.status(404).json(error.message);
+    next (error);
 }
 });
 
