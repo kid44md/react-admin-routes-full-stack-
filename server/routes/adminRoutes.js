@@ -5,15 +5,12 @@ const User = require('../models/UserModels');
 const multer = require('multer');
 const upload = multer();
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
+/* Custom Error Class below  */
+const CustomError = require('../classes/CustomErrorClass');
 
 
-/* Custom Middleware class and will be placed in a separate file */
-class CustomError extends Error {
-    constructor(statusCode, message){
-    super(message);
-    this.statusCode = statusCode;
-    }
-}
+
 
 /* NOTE:
 Error-Handling Middleware is at the very bottom below all of the routes
@@ -23,7 +20,9 @@ Error-Handling Middleware is at the very bottom below all of the routes
 /* CUSTOM Authentication MIDDLEWARE */
 const authentication = (req, res, next) => {
     const authHeader = req.headers['authorization'];
+
     const token = authHeader && authHeader.split(' ');
+    
     if (!token) {
         throw new CustomError(403, 'Access Denied: No Token Provided');
     }
@@ -36,14 +35,17 @@ const authentication = (req, res, next) => {
     });
 }
 
-router.get('/get-admin/:admin', authentication , upload.none(),  async function(req, res, next){
+router.get('/get-admin/:admin',authentication ,upload.none(),  async function(req, res, next){
+    console.log(req.user);
+    console.log("Hello");
 try {
 /* protect against people from changing the key of the 
 related token to skip pass the authentication middleware */
-    if(req.user['user'].Username !== req.params.admin){
-        next(new CustomError(400, "Incorrect User"));
-    }
+    // if(req.user['user'].Username !== req.params.admin){
+    //     next(new CustomError(400, "Incorrect User"));
+    // }
 let user = await User.findOne({Username:req.params.admin});
+console.log(user);
     if (!user) {
         throw new Error("This account doesn't exist")
     }
@@ -55,12 +57,6 @@ let user = await User.findOne({Username:req.params.admin});
     next(new CustomError(403, error.message));
 }
 });
-
-/* 
----EDIT ADMIN NAME, PASSWORD, ADMIN STATUS
----EDIT USER NAME, PASSWORD, ADMIN STATUS
-
-*/
 
 /* 
 EDIT ADMIN NAME
@@ -124,13 +120,7 @@ router.put('/edit-admin-priviledge/:admin' , authentication ,upload.none(), asyn
     }
 })
 
-
-
-
-
-
-
-router.get('/get-all-users/:admin', upload.none(), async function(req, res){
+router.get('/get-all-users/:admin', authentication ,upload.none(), async function(req, res){
 try {
     /* seeing if the admin has the permission to get all of the users from the data base */
     let adminPermission = await User.findOne({
@@ -150,19 +140,74 @@ try {
 });
 
 
-/* This route will be broken down into three or four separate routes for debugging and simplicity */
+/* get single user that needs to be edit */
+router.get('/admin/:admin/get-user/:id', authentication ,upload.none(), async function(req, res, next){
+    try{   
+    let user = await User.findOne({Username:req.params.admin});
+    if(!user || !user.Admin){
+        throw new Error ("Forbidden Access");//403
+    }
+    let getUser = await User.findOne({_id:req.params.id});
+        return res.status(200).json(getUser);
+    }catch(error){
+        next( new CustomError(403, error.message));
+    }
+});
 
+/* edit the other users in the db */
+router.put('/admin/:admin/edit-user-username/:id',authentication ,upload.none(), async function(req, res, next){
+    try {
+        let admin = await User.findOne({ Username: req.params.admin });
+        if (!admin || !admin.Admin) {
+            throw (new CustomError(403, "Forbidden"));
+        }
+        let user = await User.findOne({ Username: req.body.username });
+        if (user) {
+            throw (new CustomError(400, "User Already Exist!"));
+        }
+        let newUser = await User.findOneAndUpdate({ _id: req.params.id }, { Username: req.body.username }, { new: true });
+        return res.status(200).json({ data: "Success"});
+    } catch (error) {
+        next(error);
+    }
+});
 
-
-
-
-
-
-router.post('/edit-admin-user/:admin', authentication, upload.none(), async function(req, res){
-
+router.put('/admin/:admin/edit-user-password/:id', authentication , upload.none(), async function(req, res, next){
+    try {
+        let admin = await User.findOne({ Username: req.params.admin });
+        console.log(admin);
+        if (!admin || !admin.Admin) {
+            throw (new CustomError(403, "Forbidden"));
+        }
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            throw (new CustomError(400, "User Doesn't Exist"));
+        }
+        await User.findOneAndUpdate({ _id: req.params.id }, { Password: req.body.password });
+        return res.status(200).json({ data: "Success" });
+    } catch (error) {
+        next(error);
+    }
+});
+router.put('/admin/:admin/edit-user-adminPriviledge/:id', authentication ,upload.none(), async function(req, res, next){
+ try {
+    console.log(req.body.isAdmin);
+        let admin = await User.findOne({ Username: req.params.admin });
+        if (!admin || !admin.Admin) {
+            throw (new CustomError(403, "Forbidden"));
+        }
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            throw (new CustomError(400, "User Doesn't Exist"));
+        }
+        await User.findOneAndUpdate({ _id: req.params.id }, { Admin: req.body.isAdmin });
+        return res.status(200).json({ data: "Success"});
+    } catch (error) {
+        next(error);
+    }
 });
 
 
+
+ /* BREAK THIS ROUTE DOWN FOR DEBUGGING PURPOSES*/
 router.post('/edit-certain-user/:admin', upload.none(),  async function(req, res){
 try {
     

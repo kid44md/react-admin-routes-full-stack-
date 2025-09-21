@@ -27,6 +27,8 @@ userSchema.pre('save', async function(next){
 });
 
 
+
+
 /* this is the schema for the users database
 --people who are able to modify all the database records are 
     people who are Admin (true) 
