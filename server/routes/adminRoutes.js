@@ -43,7 +43,6 @@ related token to skip pass the authentication middleware */
     //     next(new CustomError(400, "Incorrect User"));
     // }
 let user = await User.findOne({Username:req.params.admin});
-console.log(user);
     if (!user) {
         throw new Error("This account doesn't exist")
     }
@@ -174,7 +173,7 @@ router.put('/admin/:admin/edit-user-username/:id',authentication ,upload.none(),
 router.put('/admin/:admin/edit-user-password/:id', authentication , upload.none(), async function(req, res, next){
     try {
         let admin = await User.findOne({ Username: req.params.admin });
-        console.log(admin);
+        
         if (!admin || !admin.Admin) {
             throw (new CustomError(403, "Forbidden"));
         }
@@ -190,7 +189,7 @@ router.put('/admin/:admin/edit-user-password/:id', authentication , upload.none(
 /* edit other user priviledge  */
 router.put('/admin/:admin/edit-user-adminPriviledge/:id', authentication ,upload.none(), async function(req, res, next){
  try {
-    console.log(req.body.isAdmin);
+    
         let admin = await User.findOne({ Username: req.params.admin });
         if (!admin || !admin.Admin) {
             throw (new CustomError(403, "Forbidden"));
@@ -267,7 +266,6 @@ This must be last in the stack.
 */
 router.use((err, req, res, next) => {
 if(err instanceof CustomError){
-    console.log(err.message);
 ;return res.status(err.statusCode).json({error: err.message});
 }
 });
