@@ -1,5 +1,5 @@
 import { AdminAPI } from "../../Services/AdminAPIServices/adminAPIClass";
-import { CustomError } from "../customErrorClass";
+import { CustomError } from "../customError";
 export default async function getAllUsersLoader({params}){
 const adminAPI = new AdminAPI();
 try {

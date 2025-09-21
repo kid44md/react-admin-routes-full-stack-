@@ -1,6 +1,6 @@
 
 import { useLoaderData, useNavigate, useParams } from "react-router";
-import styles from '../../Styles/Userdashboard.module.css'
+import styles from '../../Styles/user pages/Userdashboard.module.css'
 function Dashboard (){
 const {user} = useParams();
 const data = useLoaderData();

@@ -1,4 +1,4 @@
-import styles from '../../Styles/edit.module.css';
+import styles from '../../Styles/user pages/edit.module.css';
 import { useState } from "react";
 import { useLoaderData, useNavigate } from "react-router";
 import { axiosInstanceUser } from "../../Services/userAPIServices/userService";

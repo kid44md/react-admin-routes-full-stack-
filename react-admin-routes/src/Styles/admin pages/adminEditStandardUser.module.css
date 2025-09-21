@@ -1,0 +1,13 @@
+.userInput-container, .passwordInput-container{
+    display: flex;
+    flex-direction: column;
+}
+
+.userInput-container, .passwordInput-container input{
+    width: 200px;
+    margin-top: 3.5px;
+}
+
+.userInput-container p{
+    color: red;
+}

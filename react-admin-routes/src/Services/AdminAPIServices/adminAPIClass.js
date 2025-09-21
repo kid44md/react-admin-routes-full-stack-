@@ -13,6 +13,7 @@ export class AdminAPI{
         return this.#token;
     }
     getAdminData(adminName){
+        /* getting the admin info */
         return this.#adminAPIService.get(`/get-admin/${adminName}`, 
             {
                 headers:{
@@ -55,6 +56,7 @@ editAdminPriviledge(adminName, currentPriviledge){
 }
 
        getAllUser(adminName) {
+        /* getting all of the users from the db */
       return  this.#adminAPIService.get(`/get-all-users/${adminName}`,
             {
                 headers: {
@@ -64,11 +66,70 @@ editAdminPriviledge(adminName, currentPriviledge){
         );
       
     }
-    editUserInfoName(){
-    /* handles editing the user's username */
+
+    getSingleUser(adminName, userId){
+        /* Getting the single user from the db */
+    return  this.#adminAPIService.get(`/admin/${adminName}/get-user/${userId}`,
+            {
+                headers: {
+                    authorization: this.getToken()
+                }
+            }
+        );
+}
+
+    modifyUserNameInDB(adminName, userId, username){
+    /* handles the modification of the user's username */
+     return  this.#adminAPIService.put(`/admin/${adminName}/edit-user-username/${userId}`,{username:username},
+            {
+                headers: {
+                    authorization: this.getToken()
+                }
+            }
+        );
     }
-    editUserInfoPassword(){
-    /* handles the edits the user password */
+    modifyUserPasswordInDB(adminName, userId, password){
+    /* handles the modification of the user password */
+     return  this.#adminAPIService.put(`/admin/${adminName}/edit-user-password/${userId}`, {password:password},
+            {
+                headers: {
+                    authorization: this.getToken()
+                }
+            }
+        );
     }
+    modifyUserPriviledgeInDB(adminName, userId, newAdminPrivil){
+        /* handles the modification of the user priviledge */
+     return  this.#adminAPIService.put(`/admin/${adminName}/edit-user-adminPriviledge/${userId}`,{isAdmin:newAdminPrivil},
+            {
+                headers: {
+                    authorization: this.getToken()
+                }
+            }
+        );
+    }
+
+
+deleteAUserFromDB(adminName, userId){
+     return  this.#adminAPIService.delete(`/admin/${adminName}/delete-user/${userId}`,
+            {
+                headers: {
+                    authorization: this.getToken()
+                }
+            }
+        );
+}
+
+AddNewUser(adminName, username, password, adminPrivil){
+        return  this.#adminAPIService.post(`/add-new-user/${adminName}`,
+            {username:username, password:password, isAdmin:adminPrivil},
+            {
+                headers: {
+                    authorization: this.getToken()
+                }
+            }
+        );
+}
+
 }
 

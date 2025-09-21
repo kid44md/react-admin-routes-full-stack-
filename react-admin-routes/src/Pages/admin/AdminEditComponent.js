@@ -1,4 +1,4 @@
-import styles from '../../Styles/adminedit.module.css';
+import styles from '../../Styles/admin pages/adminedit.module.css';
 import { useState } from "react";
 import { useLoaderData, useNavigate } from "react-router";
 import { AdminAPI } from '../../Services/AdminAPIServices/adminAPIClass';

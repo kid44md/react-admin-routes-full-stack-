@@ -1,6 +1,6 @@
 import { Link, Outlet, useParams } from "react-router";
 import {useNavigate} from 'react-router-dom';
-import styles from '../../Styles/adminHome.module.css'
+import styles from '../../Styles/admin pages/adminHome.module.css'
 
 
 
@@ -14,9 +14,10 @@ function UserNavBar({id}){
     }
     return (<>
     <nav>
-    <Link to={{pathname:`/Admin-Home/${id}`}}>Home</Link>
+    <Link to={{pathname:`./`}}>Home</Link>
+    {/* <Link to={{pathname:`/Admin-Home/${id}`}}>Home</Link> */}
     <Link onClick={handleLogout}>Log out</Link>
-    <Link to={{pathname:'all-users'}}>Display All Users</Link>
+    <Link to={{pathname:`all-users`}}>Display All Users</Link>
     </nav>
     </>);
 }

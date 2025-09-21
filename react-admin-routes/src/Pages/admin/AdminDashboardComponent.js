@@ -1,5 +1,5 @@
 import { useLoaderData, useNavigate, useParams } from "react-router";
-import styles from '../../Styles/AdminDashboard.module.css';
+import styles from '../../Styles/admin pages/AdminDashboard.module.css';
 function AdminDashboard (){
 const {admin} = useParams();
 const data = useLoaderData();

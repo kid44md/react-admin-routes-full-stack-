@@ -23,12 +23,15 @@ import AdminDashboard from "../Pages/admin/AdminDashboardComponent";
 import AdminEdit from "../Pages/admin/AdminEditComponent";
 import AdminAllUsers from "../Pages/admin/AdminGetAllUsersComponent";
 import ErrorBoundaryAdmin from "../Pages/admin/ErrorBoundaryAdmin";
-
+import AdminEditUser from "../Pages/admin/adminEditUserComponent";
+import ErrorBoundaryGetUser from "../Pages/admin/ErrorBoundGetUser";
+import AdminAddUser from "../Pages/admin/AdminAddUserComponent";
 
 /* loaders */
 import getUserLoader from "../loaders/users-loaders/GetUserLoader";
 import getAdminUserLoader from "../loaders/Admin-loaders/GetAdminUserLoader";
 import getAllUsersLoader from "../loaders/Admin-loaders/getAllUsersLoader";
+import GetSingleUser from "../loaders/Admin-loaders/GetSingleUserLoader";
 
 
 
@@ -78,22 +81,43 @@ const router = createBrowserRouter([{
     errorElement: <ErrorBoundaryAdmin />,
     children: [
       {
-        index: true, 
+        index: true,
         loader: getAdminUserLoader, 
         element: <AdminDashboard />//home page
       },
       {
         path: 'Edit-Admin', 
+        /* 
+        admin-home/admin-name/edit-admin -> relative admin-home
+        */
         loader: getAdminUserLoader, element: <AdminEdit />//edit the admin information
       },
       {
         path: 'all-users', 
+        /* 
+         admin-home/admin-name/all-user -> relative to admin-home
+        */
         loader:getAllUsersLoader, 
         element: <AdminAllUsers />//get all of the user info
+        //include another error handler that prompts the user to refresh the page or the page is getting refreshed
       }, 
-    // {
-    //   path:'admin-edit-user', element:<AdminEditUser/>//edit the specific user selected
-    // }
+    {
+      path:'Edit-User/:id',   
+      /* 
+      
+       admin-home/admin-name/all-user/edit-user/id -> relative to the all-user page because the link to the edit-user
+       is inside the all-user page.
+       we to need to properly enter admin-home/admin-name/edit-user/:id to get this desire route
+      
+      */
+      loader:GetSingleUser,
+      element:<AdminEditUser/>,//edit the specific user selected
+      errorElement:<ErrorBoundaryGetUser/>
+    },
+    {
+    path:'add-new-user', 
+    element:<AdminAddUser/>
+    }
   ]
   }
 

@@ -61,7 +61,6 @@ async function handleSignUpform(e){
 
    try {
     const response = await axiosInstance.post('/api/user-signup', {username:username, password:password, isAdmin:isAdmin});
-    console.log(response);
 /* tell  the user to use admin login if they created admin account 
 else allow the user to move toward their user profiles
 */
@@ -77,7 +76,6 @@ if(response.status === 200 ){
 }
 
    } catch (error) {
-    console.log(error);
 if(error.status === 400){
     if(error.response.data.username !== null){
     setErrorResponse(error.response.data.username);
